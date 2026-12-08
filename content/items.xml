@@ -1,6 +1,6 @@
 <items gfxroot="gfx/items/" version="1">
     <!-- Martenitsa: Passive item triggering HP and Luck up -->
-    <passive name="Martenitsa" description="Luck up + HP up" gfx="collectibles/martenitsa.png" cache="luck" />
+    <passive name="Martenitsa" description="Luck up" gfx="collectibles/martenitsa.png" cache="luck" />
 
     <!-- Kuker mask: Passive item triggering Damage up and charged tears -->
     <passive name="Kuker mask" description="Damage up + Double tears" gfx="collectibles/kuker_mask.png" cache="damage tearcolor" />

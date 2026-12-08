@@ -9,5 +9,8 @@
         "Color",
         "martenitsaTransformSpeed",
         "CollectibleType"
-    ]
+    ],
+    "files.associations": {
+        ".anm2": "xml"
+    }
 }

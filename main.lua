@@ -2,13 +2,16 @@ local mod = RegisterMod("Heritage", 1)
 local martenitsa = Isaac.GetItemIdByName("Martenitsa")
 local martenitsaLuck = 1
 local martenitsaTransformThreshold = 3
-local martenitsTransformSpeed = 0.2
+local martenitsaTransformSpeed = 0.2
 
 local kukerMask = Isaac.GetItemIdByName("Kuker mask")
 local kukerMaskDamage = 1
 
 local goldenApple = Isaac.GetItemIdByName("Golden Apple")
 local isGoldenAppleActive = false
+local activeAppleCurse = 0
+
+mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, mod.OnGameStart)
 
 -- EID Integration
 if EID then
@@ -21,6 +24,7 @@ end
 function mod:OnGameStart(isSave)
     if not isSave then
         isGoldenAppleActive = false
+        activeAppleCurse = 0
     end
 end
 mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, mod.OnGameStart)
@@ -54,7 +58,7 @@ function mod:EvaluateCache(player, cacheFlags)
     end
 
     -- Speed Cache
-    if cacheFlags & CacheFlag.Cache_SPEED == CacheFLag.CACHE_SPEED then
+    if cacheFlags & CacheFlag.CACHE_SPEED == CacheFlag.CACHE_SPEED then
         if data.hasMartenitsaTransform then
             player.MoveSpeed = player.MoveSpeed + martenitsaTransformSpeed
         end
@@ -65,16 +69,20 @@ mod:AddCallback(ModCallbacks.MC_EVALUATE_CACHE, mod.EvaluateCache)
 function mod:OnPlayerUpdate(player)
     local data = player:GetData()
 
-    -- === MARTENITSA HP TRACKER ===
+    -- === BABA MARTA TRANSFORMATION TRACKER ===
     local martenitsaCount = player:GetCollectibleNum(martenitsa)
-    local prevMartenitsaCount = data.MartenitsaCount or 0
+    if martenitsaCount >= martenitsaTransformThreshold and not data.hasMartenitsaTransform then
+        data.hasMartenitsaTransform = true
 
-    if martenitsaCount > prevMartenitsaCount then
-        local newItems = martenitsaCount - prevMartenitsaCount
-        player:AddMaxHearts(newItems * 2)
-        player:AddHearts(newItems * 2)
+        player:AddMaxHearts(2)
+        player:AddHearts(2)
+
+        player:AddCacheFlags(CacheFlag.CACHE_SPEED)
+        player:EvaluateItems()
+
+        SFXManager():Play(SoundEffect.SOUND_POWERUP1, 1, 0, false, 1)
+        Game():GetHUD():ShowItemText("Baba Marta!", "May you be healthy and prosperous!")
     end
-    data.MartenitsaCount = martenitsaCount
 
     -- === KUKER MASK CHARGE TRACKER ===
     local kukerCount = player:GetCollectibleNum(kukerMask)
@@ -94,6 +102,14 @@ function mod:OnPlayerUpdate(player)
         player:GetEffects():RemoveCollectibleEffect(CollectibleType.COLLECTIBLE_20_20, lostMasks)
     end
     data.KukerCount = kukerCount
+
+    -- === GOLDEN APPLE OVERRIDES BLACK CANDLE ===
+    if isGoldenAppleActive and activeAppleCurse ~= 0 then
+        local currentLevel = Game():GetLevel()
+        if (currentLevel:GetCurses() & activeAppleCurse) == 0 then
+            currentLevel:AddCurse(activeAppleCurse, false)
+        end
+    end
 end
 mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, mod.OnPlayerUpdate)
 
@@ -114,8 +130,8 @@ function mod:OnGoldenAppleUse(itemID, rng, player, useFlags)
 
     -- Add immediate curse to current floor
     local currentLevel = Game():GetLevel()
-    local randomCurse = 1 << math.random(0, 6)
-    currentLevel:AddCurse(randomCurse, false)
+    activeAppleCurse = 1 << math.random(0, 6)
+    currentLevel:AddCurse(activeAppleCurse, false)
 
     return {
         ShowAnim = true,
@@ -132,7 +148,7 @@ function mod:OnNewFloor()
     if data.AppleLuckPenalty and data.AppleLuckPenalty > 0 then
         local currentLevel = Game():GetLevel()
         local randomCurse = 1 << math.random(0, 6)
-        currentLevel:AddCurse(randomCurse, false)
+        currentLevel:AddCurse(activeAppleCurse, false)
     end
 end
 mod:AddCallback(ModCallbacks.MC_POST_NEW_LEVEL, mod.OnNewFloor)
