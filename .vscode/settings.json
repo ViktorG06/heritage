@@ -1,0 +1,13 @@
+{
+    "Lua.diagnostics.globals": [
+        "ModCallbacks",
+        "RegisterMod",
+        "Isaac",
+        "EID",
+        "CacheFlag",
+        "CacheFLag",
+        "Color",
+        "martenitsaTransformSpeed",
+        "CollectibleType"
+    ]
+}
