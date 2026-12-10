@@ -11,12 +11,10 @@ local goldenApple = Isaac.GetItemIdByName("Golden Apple")
 local isGoldenAppleActive = false
 local activeAppleCurse = 0
 
-mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, mod.OnGameStart)
-
 -- EID Integration
 if EID then
-    EID:addCollectible(martenitsa, "Increases Luck by 1#Collect 3 for the Baba Marta transofrmation (+1 Health & Speedup)")
-    EID:addCollectible(kukerMask, "Increases Damage by 1#Gives you charged tears")
+    EID:addCollectible(martenitsa, "Increases Luck by 1#Collect 3 for the Baba Marta transformation (+1 Health & Speedup)")
+    EID:addCollectible(kukerMask, "Increases Damage by 1#Shoots 2 tears at once#Decreases fire rate")
     EID:addCollectible(goldenApple, "One time use - gives the player 1 golden heart#After using, you're guaranteed to get a curse on every next floor")
 end
 
@@ -63,6 +61,14 @@ function mod:EvaluateCache(player, cacheFlags)
             player.MoveSpeed = player.MoveSpeed + martenitsaTransformSpeed
         end
     end
+
+    -- Fire Rate Cache
+    if cacheFlags & CacheFlag.CACHE_FIREDELAY == CacheFlag.CACHE_FIREDELAY then
+        local itemCount = player:GetCollectibleNum(kukerMask)
+        if itemCount > 0 then
+            player.MaxFireDelay = player.MaxFireDelay * 1.5 --fire rate reduction. higher value = slower fire rate
+        end
+    end
 end
 mod:AddCallback(ModCallbacks.MC_EVALUATE_CACHE, mod.EvaluateCache)
 
@@ -86,7 +92,7 @@ function mod:OnPlayerUpdate(player)
 
     -- === KUKER MASK CHARGE TRACKER ===
     local kukerCount = player:GetCollectibleNum(kukerMask)
-    local prevKukerCount = data.KukerCount or 0
+    local prevKukerCount = 0
 
     -- Only update effects when the item count actually changes
     if kukerCount > prevKukerCount then
@@ -147,7 +153,7 @@ function mod:OnNewFloor()
 
     if data.AppleLuckPenalty and data.AppleLuckPenalty > 0 then
         local currentLevel = Game():GetLevel()
-        local randomCurse = 1 << math.random(0, 6)
+        local activeAppleCurse = 1 << math.random(0, 6)
         currentLevel:AddCurse(activeAppleCurse, false)
     end
 end
