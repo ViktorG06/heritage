@@ -1,5 +1,5 @@
 ---------------------------------------
-|***The Binding of Isaac: Heritage!***|
+***The Binding of Isaac: Heritage!***
 ---------------------------------------
 A Bulgarian folklore and history themed mod for *The Binding of Isaac: Repentance*, meant to spice up regular gameplay.
 
