@@ -17,4 +17,5 @@
     </Pool>
     <Pool Name="angel">
         <Item Name="Golden Apple" Weight="1" DecreaseBy="1" RemoveOn="0.1" />
+    </Pool>
 </ItemPools>

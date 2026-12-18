@@ -51,7 +51,7 @@ function mod:EvaluateCache(player, cacheFlags)
     if cacheFlags & CacheFlag.CACHE_TEARCOLOR == CacheFlag.CACHE_TEARCOLOR then
         local itemCount = player:GetCollectibleNum(kukerMask)
         if itemCount > 0 then
-            player.TearColor = Color(1, 0, 0, 1, 0, 0, 0)
+            player.TearColor = Color(1, 0.7, 0.1, 1, 0.15, 0.1, 0) 
         end
     end
 
@@ -97,14 +97,11 @@ function mod:OnPlayerUpdate(player)
     -- Only update effects when the item count actually changes
     if kukerCount > prevKukerCount then
         local newMasks = kukerCount - prevKukerCount
-        -- passing 'false' forces a cache update so the charge bar appears immediately
-        -- player:GetEffects():AddCollectibleEffect(CollectibleType.COLLECTIBLE_CHOCOLATE_MILK, false, newMasks)
         player:GetEffects():AddCollectibleEffect(CollectibleType.COLLECTIBLE_20_20, false, newMasks)
 
     elseif kukerCount < prevKukerCount then
         -- Cleanup if player loses the item (e.g. D4, D100)
         local lostMasks = prevKukerCount - kukerCount
-        -- player:GetEffects():RemoveCollectibleEffect(CollectibleType.COLLECTIBLE_CHOCOLATE_MILK, lostMasks)
         player:GetEffects():RemoveCollectibleEffect(CollectibleType.COLLECTIBLE_20_20, lostMasks)
     end
     data.KukerCount = kukerCount
@@ -123,7 +120,11 @@ mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, mod.OnPlayerUpdate)
 function mod:OnGoldenAppleUse(itemID, rng, player, useFlags)
     local data = player:GetData()
 
+    player:AddEternalHearts(1)
+
     player:AddGoldenHearts(1)
+
+    player:AddSoulHearts(4) --gives two soul hearts
 
     data.AppleLuckPenalty = (data.AppleLuckPenalty or 0) + 1
     isGoldenAppleActive = true
@@ -134,10 +135,10 @@ function mod:OnGoldenAppleUse(itemID, rng, player, useFlags)
 
     Game():GetHUD():ShowItemText("The Apple glows...", "A curse awakens")
 
-    -- Add immediate curse to current floor
-    local currentLevel = Game():GetLevel()
-    activeAppleCurse = 1 << math.random(0, 6)
-    currentLevel:AddCurse(activeAppleCurse, false)
+    -- == Add immediate curse to current floor.== -> Removed for playtesting (XL floors). May be implemented again later
+    -- local currentLevel = Game():GetLevel()
+    -- activeAppleCurse = 1 << math.random(0, 6)
+    -- currentLevel:AddCurse(activeAppleCurse, false)
 
     return {
         ShowAnim = true,
